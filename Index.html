@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUDOVICE RMS - Fullstack Restaurant Management</title>
+    <style>
+        /* ================= DESIGN SYSTEM ================= */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-card: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-warm: #e05a47;    /* Terracotta */
+            --accent-success: #10b981;  /* Mint */
+            --accent-alert: #ef4444;    /* Coral */
+            --accent-warn: #f59e0b;     /* Amber */
+            --border-color: #475569;
+            --font-display: 'Poppins', sans-serif;
+            --font-body: 'Inter', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= AUTH SCREEN ================= */
+        .auth-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1f2e 100%);
+        }
+
+        .auth-card {
+            background: var(--bg-surface);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            border: 1px solid var(--border-color);
+        }
+
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .auth-header h1 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--accent-warm);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .auth-header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--accent-warm);
+        }
+
+        .quick-login {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quick-login-btn {
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .quick-login-btn:hover {
+            background: var(--accent-warm);
+            color: white;
+            border-color: var(--accent-warm);
+        }
+
+        /* ================= MAIN APP LAYOUT ================= */
+        .app-wrapper {
+            display: flex;
+            height: 100vh;
+            gap: 0;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--bg-surface);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-brand h2 {
+            font-family: var(--font-display);
+            color: var(--accent-warm);
+            font-size: 1.3rem;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand .role-badge {
+            display: inline-block;
+            background: rgba(224, 90, 71, 0.15);
+            color: var(--accent-warm);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .nav-section {
+            margin-bottom: 25px;
+        }
+
+        .nav-section-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .nav-item.active {
+            background: var(--accent-warm);
+            color: white;
+            border-color: var(--accent-warm);
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+
+        .user-profile {
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .user-profile-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .user-profile-email {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--accent-alert);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .logout-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* ================= MAIN CONTENT ================= */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .topbar-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .notification-badge {
+            position: relative;
+        }
+
+        .notification-badge-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--accent-alert);
+            color: white;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+        }
+
+        .view-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+        }
+
+        .view-container > div {
+            display: none;
+        }
+
+        .view-container > div.active {
+            display: block;
+        }
+
+        /* ================= CONTENT COMPONENTS ================= */
+        h2 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .view-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .card-header h3 {
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            padding: 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent-warm);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-change {
+            font-size: 0.8rem;
+            margin-top: 6px;
+            color: var(--accent-success);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .table th {
+            background: var(--bg-card);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .table tr:hover {
+            background: var(--bg-card);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--accent-success); }
+        .badge-alert { background: rgba(239, 68, 68, 0.15); color: var(--accent-alert); }
+        .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--accent-warn); }
+        .badge-info { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+
+        .btn {
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--accent-warm);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #d84d3f;
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-surface);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+            justify-content: flex-end;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 1200px) {
+            .grid-3 { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .app-wrapper { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== AUTH LOGIN VIEW ==================== -->
+<div id="authScreen" class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>LUDOVICE</h1>
+            <p>Restaurant Management System</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="loginEmail" required placeholder="user@restaurant.com">
+            </div>
+            
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required placeholder="••••••••">
+            </div>
+
+            <div class="form-group">
+                <label>Role</label>
+                <select id="loginRole" required>
+                    <option value="">Select your role...</option>
+                    <option value="admin">Admin / Owner</option>
+                    <option value="manager">Manager</option>
+                    <option value="cashier">Cashier / Server</option>
+                    <option value="kitchen">Kitchen Staff</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 20px;">Sign In</button>
+        </form>
+
+        <div class="quick-login">
+            <button class="quick-login-btn" onclick="quickLogin('admin')">Demo Admin</button>
+            <button class="quick-login-btn" onclick="quickLogin('cashier')">Demo Cashier</button>
+            <button class="quick-login-btn" onclick="quickLogin('kitchen')">Demo Kitchen</button>
+            <button class="quick-login-btn" onclick="quickLogin('manager')">Demo Manager</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appScreen" class="app-wrapper" style="display: none;">
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>LUDOVICE</h2>
+            <span class="role-badge" id="userRoleBadge">Admin</span>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-label">Operations</div>
+            <div class="nav-item active" onclick="switchView('dashboard', this)">
+                <span class="nav-icon">📊</span> Dashboard
+            </div>
+            <div class="nav-item" onclick="switchView('pos', this)" id="posNav">
+                <span class="nav-icon">🧾</span> POS Terminal
+            </div>
+            <div class="nav-item" onclick="switchView('orders', this)">
+                <span class="nav-icon">📋</span> Orders & KDS
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-label">Management</div>
+            <div class="nav-item" onclick="switchView('inventory', this)" id="inventoryNav">
+                <span class="nav-icon">📦</span> Inventory
+            </div>
+            <div class="nav-item" onclick="switchView('staff', this)" id="staffNav">
+                <span class="nav-icon">👥</span> Staff & Shifts
+            </div>
+            <div class="nav-item" onclick="switchView('reports', this)" id="reportsNav">
+                <span class="nav-icon">📈</span> Reports & Analytics
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-label">Settings</div>
+            <div class="nav-item" onclick="switchView('settings', this)" id="settingsNav">
+                <span class="nav-icon">⚙️</span> System Settings
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="user-profile-name" id="userDisplayName">John Manager</div>
+                <div class="user-profile-email" id="userDisplayEmail">john@restaurant.com</div>
+            </div>
+            <button class="logout-btn" onclick="handleLogout()">Logout</button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="main-content">
+        <div class="topbar">
+            <div class="topbar-title" id="pageTitle">Dashboard</div>
+            <div class="topbar-actions">
+                <div class="notification-badge">
+                    <span style="font-size: 1.3rem; cursor: pointer;">🔔</span>
+                    <span class="notification-badge-count" id="notificationCount">0</span>
+                </div>
+                <span style="color: var(--text-muted); font-size: 0.85rem;" id="currentDateTime"></span>
+            </div>
+        </div>
+
+        <div class="view-container">
+            <!-- VIEW: DASHBOARD -->
+            <div id="dashboard" class="active">
+                <h2>Dashboard</h2>
+                <p class="view-subtitle">Real-time restaurant operations overview and key metrics</p>
+
+                <div class="grid-3">
+                    <div class="stat-box">
+                        <div class="stat-label">Today's Revenue</div>
+                        <div class="stat-value" id="statRevenue">₱0.00</div>
+                        <div class="stat-change">↑ Calculating...</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Active Orders</div>
+                        <div class="stat-value" id="statActiveOrders">0</div>
+                        <div class="stat-change">In preparation</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Staff On Duty</div>
+                        <div class="stat-value" id="statStaffOnDuty">0</div>
+                        <div class="stat-change">Currently logged in</div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Recent Transactions</h3>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentTransTable">
+                                <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No transactions yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Inventory Alerts</h3>
+                        </div>
+                        <div id="inventoryAlerts">
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">All inventory items at healthy levels</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: POS TERMINAL -->
+            <div id="pos">
+                <h2>POS Terminal</h2>
+                <p class="view-subtitle">Create and manage customer orders</p>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Menu Items</h3>
+                        </div>
+                        <div id="posMenuContainer" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Order Details</h3>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Qty</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody id="posOrderItems">
+                                <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No items added</td></tr>
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color);">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Subtotal:</span>
+                                <strong id="posSubtotal">₱0.00</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                                <span>Total:</span>
+                                <strong id="posTotal" style="color: var(--accent-warm); font-size: 1.2rem;">₱0.00</strong>
+                            </div>
+                            <button class="btn btn-primary" style="width: 100%;" onclick="processPosOrder()">Complete Order</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: ORDERS & KDS -->
+            <div id="orders">
+                <h2>Orders & Kitchen Display</h2>
+                <p class="view-subtitle">Monitor order queue and kitchen preparation status</p>
+
+                <div class="grid-3" id="kdsCardsContainer"></div>
+            </div>
+
+            <!-- VIEW: INVENTORY -->
+            <div id="inventory">
+                <h2>Inventory Management</h2>
+                <p class="view-subtitle">Track stock levels and set critical thresholds</p>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Stock Levels</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('addInventoryModal')">+ Add Item</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Current Stock</th>
+                                <th>Critical Level</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading inventory...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: STAFF & SHIFTS -->
+            <div id="staff">
+                <h2>Staff Management</h2>
+                <p class="view-subtitle">Manage employees, roles, and shift schedules</p>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Staff Directory</h3>
+                        <button class="btn btn-primary btn-sm" onclick="openModal('addStaffModal')">+ Add Employee</button>
+                    </div>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Shift</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staffTableBody">
+                            <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">Loading staff...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- VIEW: REPORTS -->
+            <div id="reports">
+                <h2>Reports & Analytics</h2>
+                <p class="view-subtitle">Business intelligence and performance metrics</p>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Daily Revenue Trend</h3>
+                        </div>
+                        <div id="revenueChart" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                            Revenue chart loading...
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Top Menu Items</h3>
+                        </div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Orders</th>
+                                    <th>Revenue</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topItemsBody">
+                                <tr><td colspan="3" style="text-align: center;">Calculating...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Summary Report</h3>
+                    </div>
+                    <div class="grid-3">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Transactions</div>
+                            <div class="stat-value" id="reportTransCount">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Average Order Value</div>
+                            <div class="stat-value" id="reportAOV">₱0.00</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Avg Prep Time</div>
+                            <div class="stat-value" id="reportPrepTime">0m</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: SETTINGS -->
+            <div id="settings">
+                <h2>System Settings</h2>
+                <p class="view-subtitle">Configure system parameters and preferences</p>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Restaurant Information</h3>
+                    </div>
+                    <div class="form-group">
+                        <label>Restaurant Name</label>
+                        <input type="text" id="restName" value="Ludovice Restaurant" />
+                    </div>
+                    <div class="form-group">
+                        <label>Tax Rate (%)</label>
+                        <input type="number" id="taxRate" value="12" min="0" max="100" />
+                    </div>
+                    <button class="btn btn-primary" style="margin-top: 15px;" onclick="saveSettings()">Save Changes</button>
+                </div>
+
+                <div class="card" style="margin-top: 20px;">
+                    <div class="card-header">
+                        <h3>Data Management</h3>
+                    </div>
+                    <p style="color: var(--text-muted); margin-bottom: 15px;">Be careful with these actions</p>
+                    <button class="btn btn-secondary btn-sm" onclick="exportData()">📥 Export Data</button>
+                    <button class="btn btn-secondary btn-sm" style="background: var(--accent-alert); color: white;" onclick="resetData()">🗑️ Reset All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div id="addInventoryModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add Inventory Item</div>
+        <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="inventoryItemName" placeholder="e.g., Wagyu Beef Patties" />
+        </div>
+        <div class="form-group">
+            <label>Current Stock</label>
+            <input type="number" id="inventoryItemQty" placeholder="0" min="0" />
+        </div>
+        <div class="form-group">
+            <label>Critical Level</label>
+            <input type="number" id="inventoryItemCritical" placeholder="50" min="0" />
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addInventoryModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="addInventoryItem()">Add Item</button>
+        </div>
+    </div>
+</div>
+
+<div id="addStaffModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Add Staff Member</div>
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="staffName" placeholder="Full name" />
+        </div>
+        <div class="form-group">
+            <label>Role</label>
+            <select id="staffRole">
+                <option value="cashier">Cashier</option>
+                <option value="kitchen">Kitchen Staff</option>
+                <option value="manager">Manager</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Shift</label>
+            <select id="staffShift">
+                <option value="morning">Morning (6 AM - 2 PM)</option>
+                <option value="afternoon">Afternoon (2 PM - 10 PM)</option>
+                <option value="full">Full Day</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addStaffModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="addStaffMember()">Add Staff</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== STATE MANAGEMENT ====================
+    const APP_STATE = {
+        currentUser: null,
+        currentView: 'dashboard',
+        settings: {
+            taxRate: 12,
+            restaurantName: 'Ludovice Restaurant'
+        },
+        transactions: [],
+        orders: [],
+        inventory: [],
+        staff: [],
+        menu: [
+            { id: 1, name: 'Classic Wagyu Burger', price: 280, category: 'mains' },
+            { id: 2, name: 'Truffle Pasta', price: 340, category: 'mains' },
+            { id: 3, name: 'Thick Cut Fries', price: 120, category: 'sides' },
+            { id: 4, name: 'Caesar Salad', price: 150, category: 'sides' },
+            { id: 5, name: 'Brewed Iced Tea', price: 75, category: 'drinks' },
+            { id: 6, name: 'Craft Soda', price: 90, category: 'drinks' }
+        ],
+        currentOrder: []
+    };
+
+    // ==================== AUTHENTICATION ====================
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const role = document.getElementById('loginRole').value;
+
+        if (!email || !password || !role) {
+            alert('Please fill in all fields');
+            return;
+        }
+
+        loginUser(email, role);
+    }
+
+    function quickLogin(role) {
+        const users = {
+            admin: { email: 'admin@ludovice.com', name: 'Gimbert Admin' },
+            manager: { email: 'manager@ludovice.com', name: 'Maria Manager' },
+            cashier: { email: 'cashier@ludovice.com', name: 'Juan Cashier' },
+            kitchen: { email: 'kitchen@ludovice.com', name: 'Chef Kitchen' }
+        };
+
+        const user = users[role];
+        if (user) {
+            loginUser(user.email, role, user.name);
+        }
+    }
+
+    function loginUser(email, role, name) {
+        APP_STATE.currentUser = {
+            email,
+            role,
+            name: name || email.split('@')[0],
+            loginTime: new Date()
+        };
+
+        localStorage.setItem('ludoviceUser', JSON.stringify(APP_STATE.currentUser));
+        showAppScreen();
+        initializeDashboard();
+    }
+
+    function handleLogout() {
+        if (confirm('Are you sure you want to logout?')) {
+            APP_STATE.currentUser = null;
+            localStorage.removeItem('ludoviceUser');
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('loginForm').reset();
+        }
+    }
+
+    function showAppScreen() {
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('appScreen').style.display = 'flex';
+        
+        document.getElementById('userDisplayName').innerText = APP_STATE.currentUser.name;
+        document.getElementById('userDisplayEmail').innerText = APP_STATE.currentUser.email;
+        document.getElementById('userRoleBadge').innerText = APP_STATE.currentUser.role.toUpperCase();
+
+        // Show/hide nav items based on role
+        const roleAccess = {
+            admin: ['posNav', 'inventoryNav', 'staffNav', 'reportsNav', 'settingsNav'],
+            manager: ['posNav', 'inventoryNav', 'staffNav', 'reportsNav'],
+            cashier: ['posNav'],
+            kitchen: []
+        };
+
+        roleAccess[APP_STATE.currentUser.role]?.forEach(navId => {
+            const elem = document.getElementById(navId);
+            if (elem) elem.style.display = 'flex';
+        });
+    }
+
+    // ==================== VIEW NAVIGATION ====================
+    function switchView(viewId, element) {
+        // Remove active class from all nav items
+        document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+        // Add active to clicked item
+        element.classList.add('active');
+
+        // Hide all views
+        document.querySelectorAll('.view-container > div').forEach(view => {
+            view.classList.remove('active');
+        });
+
+        // Show selected view
+        document.getElementById(viewId).classList.add('active');
+        APP_STATE.currentView = viewId;
+
+        // Update page title
+        const titles = {
+            dashboard: 'Dashboard',
+            pos: 'POS Terminal',
+            orders: 'Orders & Kitchen Display',
+            inventory: 'Inventory Management',
+            staff: 'Staff Management',
+            reports: 'Reports & Analytics',
+            settings: 'System Settings'
+        };
+
+        document.getElementById('pageTitle').innerText = titles[viewId] || 'View';
+
+        // Load view-specific content
+        if (viewId === 'pos') loadPosView();
+        if (viewId === 'orders') loadOrdersView();
+        if (viewId === 'inventory') loadInventoryView();
+        if (viewId === 'staff') loadStaffView();
+        if (viewId === 'reports') loadReportsView();
+    }
+
+    // ==================== DASHBOARD ====================
+    function initializeDashboard() {
+        // Load sample data
+        loadSampleData();
+        refreshDashboard();
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    }
+
+    function loadSampleData() {
+        // Sample inventory
+        APP_STATE.inventory = [
+            { id: 1, name: 'Wagyu Beef Patties', current: 45, critical: 50 },
+            { id: 2, name: 'Truffle Oil Base', current: 4, critical: 5 },
+            { id: 3, name: 'Fresh Pasta', current: 20, critical: 30 },
+            { id: 4, name: 'Brioche Buns', current: 85, critical: 60 }
+        ];
+
+        // Sample staff
+        APP_STATE.staff = [
+            { id: 1, name: 'Juan Dela Cruz', role: 'cashier', shift: 'morning', status: 'online' },
+            { id: 2, name: 'Maria Santos', role: 'kitchen', shift: 'afternoon', status: 'online' },
+            { id: 3, name: 'Pedro Reyes', role: 'kitchen', shift: 'full', status: 'offline' }
+        ];
+
+        // Sample transactions
+        APP_STATE.transactions = [
+            { time: '14:30', amount: 2500, status: 'completed' },
+            { time: '13:45', amount: 1800, status: 'completed' },
+            { time: '12:15', amount: 3200, status: 'completed' }
+        ];
+    }
+
+    function refreshDashboard() {
+        const totalRevenue = APP_STATE.transactions.reduce((sum, t) => sum + t.amount, 0);
+        document.getElementById('statRevenue').innerText = `₱${totalRevenue.toLocaleString()}`;
+        document.getElementById('statActiveOrders').innerText = APP_STATE.orders.length;
+        document.getElementById('statStaffOnDuty').innerText = APP_STATE.staff.filter(s => s.status === 'online').length;
+
+        // Populate recent transactions
+        const transTable = document.getElementById('recentTransTable');
+        transTable.innerHTML = APP_STATE.transactions.slice(0, 5).map(t => `
+            <tr>
+                <td>${t.time}</td>
+                <td>₱${t.amount}</td>
+                <td><span class="badge badge-success">${t.status}</span></td>
+            </tr>
+        `).join('') || '<tr><td colspan="3">No transactions</td></tr>';
+
+        // Populate inventory alerts
+        const criticalItems = APP_STATE.inventory.filter(i => i.current <= i.critical);
+        const alertsDiv = document.getElementById('inventoryAlerts');
+        if (criticalItems.length > 0) {
+            alertsDiv.innerHTML = criticalItems.map(item => `
+                <div style="padding: 10px; background: rgba(239,68,68,0.1); border-radius: 6px; margin-bottom: 8px; color: var(--accent-alert); font-size: 0.85rem;">
+                    ⚠️ ${item.name}: ${item.current}/${item.critical} units
+                </div>
+            `).join('');
+        }
+    }
+
+    function updateDateTime() {
+        const now = new Date();
+        const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const date = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        document.getElementById('currentDateTime').innerText = `${time} • ${date}`;
+    }
+
+    // ==================== POS VIEW ====================
+    function loadPosView() {
+        const menuContainer = document.getElementById('posMenuContainer');
+        menuContainer.innerHTML = APP_STATE.menu.map(item => `
+            <button class="btn btn-secondary" style="flex-direction: column; align-items: flex-start; height: auto; padding: 12px;" onclick="addToOrder(${item.id})">
+                <strong>${item.name}</strong>
+                <span style="font-size: 0.75rem; color: var(--accent-warm); margin-top: 4px;">₱${item.price}</span>
+            </button>
+        `).join('');
+
+        refreshPosOrder();
+    }
+
+    function addToOrder(itemId) {
+        const item = APP_STATE.menu.find(m => m.id === itemId);
+        const existing = APP_STATE.currentOrder.find(o => o.id === itemId);
+        
+        if (existing) {
+            existing.quantity++;
+        } else {
+            APP_STATE.currentOrder.push({
+                ...item,
+                quantity: 1
+            });
+        }
+        
+        refreshPosOrder();
+    }
+
+    function refreshPosOrder() {
+        const itemsTable = document.getElementById('posOrderItems');
+        let subtotal = 0;
+
+        if (APP_STATE.currentOrder.length === 0) {
+            itemsTable.innerHTML = '<tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No items added</td></tr>';
+        } else {
+            itemsTable.innerHTML = APP_STATE.currentOrder.map((item, idx) => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                return `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>
+                            <button class="btn btn-sm btn-secondary" onclick="changeOrderQty(${idx}, -1)">-</button>
+                            ${item.quantity}
+                            <button class="btn btn-sm btn-secondary" onclick="changeOrderQty(${idx}, 1)">+</button>
+                        </td>
+                        <td>₱${itemTotal}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('posSubtotal').innerText = `₱${subtotal}`;
+        const total = subtotal * (1 + APP_STATE.settings.taxRate / 100);
+        document.getElementById('posTotal').innerText = `₱${total.toFixed(2)}`;
+    }
+
+    function changeOrderQty(idx, delta) {
+        APP_STATE.currentOrder[idx].quantity += delta;
+        if (APP_STATE.currentOrder[idx].quantity <= 0) {
+            APP_STATE.currentOrder.splice(idx, 1);
+        }
+        refreshPosOrder();
+    }
+
+    function processPosOrder() {
+        if (APP_STATE.currentOrder.length === 0) {
+            alert('Please add items to order');
+            return;
+        }
+
+        const subtotal = APP_STATE.currentOrder.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        const total = subtotal * (1 + APP_STATE.settings.taxRate / 100);
+
+        APP_STATE.transactions.push({
+            time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+            amount: total,
+            status: 'completed'
+        });
+
+        // Create order for KDS
+        APP_STATE.orders.push({
+            id: 'ORD-' + Date.now(),
+            items: APP_STATE.currentOrder,
+            total,
+            status: 'pending',
+            timestamp: new Date()
+        });
+
+        alert(`Order completed! Total: ₱${total.toFixed(2)}`);
+        APP_STATE.currentOrder = [];
+        refreshPosOrder();
+        refreshDashboard();
+    }
+
+    // ==================== ORDERS & KDS ====================
+    function loadOrdersView() {
+        const container = document.getElementById('kdsCardsContainer');
+        
+        if (APP_STATE.orders.length === 0) {
+            container.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">No active orders</div>';
+            return;
+        }
+
+        container.innerHTML = APP_STATE.orders.map((order, idx) => `
+            <div class="card">
+                <div style="margin-bottom: 15px;">
+                    <strong>${order.id}</strong>
+                    <span class="badge badge-warn" style="margin-left: 10px;">${order.status}</span>
+                </div>
+                <div style="font-size: 0.85rem;">
+                    ${order.items.map(item => `<div>• ${item.quantity}x ${item.name}</div>`).join('')}
+                </div>
+                <div style="margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color);">
+                    <strong>₱${order.total.toFixed(2)}</strong>
+                </div>
+                ${order.status === 'pending' ? `
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="markOrderReady(${idx})">Mark Ready</button>
+                ` : ''}
+            </div>
+        `).join('');
+    }
+
+    function markOrderReady(idx) {
+        APP_STATE.orders[idx].status = 'ready';
+        loadOrdersView();
+    }
+
+    // ==================== INVENTORY ====================
+    function loadInventoryView() {
+        const tbody = document.getElementById('inventoryTableBody');
+        tbody.innerHTML = APP_STATE.inventory.map((item, idx) => {
+            const status = item.current <= item.critical ? 'CRITICAL' : 'OK';
+            const badgeClass = item.current <= item.critical ? 'badge-alert' : 'badge-success';
+            return `
+                <tr>
+                    <td>${item.name}</td>
+                    <td>${item.current} units</td>
+                    <td>${item.critical} units</td>
+                    <td><span class="badge ${badgeClass}">${status}</span></td>
+                    <td><button class="btn btn-sm btn-secondary" onclick="removeInventory(${idx})">Remove</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    function addInventoryItem() {
+        const name = document.getElementById('inventoryItemName').value;
+        const qty = parseInt(document.getElementById('inventoryItemQty').value);
+        const critical = parseInt(document.getElementById('inventoryItemCritical').value);
+
+        if (!name || !qty || !critical) {
+            alert('Please fill all fields');
+            return;
+        }
+
+        APP_STATE.inventory.push({
+            id: APP_STATE.inventory.length + 1,
+            name,
+            current: qty,
+            critical
+        });
+
+        closeModal('addInventoryModal');
+        loadInventoryView();
+    }
+
+    function removeInventory(idx) {
+        if (confirm('Remove this item?')) {
+            APP_STATE.inventory.splice(idx, 1);
+            loadInventoryView();
+        }
+    }
+
+    // ==================== STAFF ====================
+    function loadStaffView() {
+        const tbody = document.getElementById('staffTableBody');
+        tbody.innerHTML = APP_STATE.staff.map((person, idx) => `
+            <tr>
+                <td>${person.name}</td>
+                <td><span class="badge badge-info">${person.role}</span></td>
+                <td>${person.shift}</td>
+                <td><span class="badge ${person.status === 'online' ? 'badge-success' : 'badge-alert'}">${person.status}</span></td>
+                <td><button class="btn btn-sm btn-secondary" onclick="removeStaff(${idx})">Remove</button></td>
+            </tr>
+        `).join('');
+    }
+
+    function addStaffMember() {
+        const name = document.getElementById('staffName').value;
+        const role = document.getElementById('staffRole').value;
+        const shift = document.getElementById('staffShift').value;
+
+        if (!name) {
+            alert('Please enter name');
+            return;
+        }
+
+        APP_STATE.staff.push({
+            id: APP_STATE.staff.length + 1,
+            name,
+            role,
+            shift,
+            status: 'offline'
+        });
+
+        closeModal('addStaffModal');
+        loadStaffView();
+        refreshDashboard();
+    }
+
+    function removeStaff(idx) {
+        if (confirm('Remove this staff member?')) {
+            APP_STATE.staff.splice(idx, 1);
+            loadStaffView();
+            refreshDashboard();
+        }
+    }
+
+    // ==================== REPORTS ====================
+    function loadReportsView() {
+        // Calculate metrics
+        const totalTrans = APP_STATE.transactions.length;
+        const totalRevenue = APP_STATE.transactions.reduce((sum, t) => sum + t.amount, 0);
+        const aov = totalTrans > 0 ? totalRevenue / totalTrans : 0;
+
+        document.getElementById('reportTransCount').innerText = totalTrans;
+        document.getElementById('reportAOV').innerText = `₱${aov.toFixed(2)}`;
+        document.getElementById('reportPrepTime').innerText = '8m';
+
+        // Top items
+        const itemCounts = {};
+        APP_STATE.transactions.forEach(t => {
+            // In real system, would track items per transaction
+        });
+
+        const topItems = APP_STATE.menu.slice(0, 3);
+        document.getElementById('topItemsBody').innerHTML = topItems.map((item, idx) => `
+            <tr>
+                <td>${item.name}</td>
+                <td>${Math.floor(Math.random() * 50) + 5}</td>
+                <td>₱${(item.price * (Math.floor(Math.random() * 50) + 5)).toLocaleString()}</td>
+            </tr>
+        `).join('');
+
+        // Chart
+        document.getElementById('revenueChart').innerHTML = '<div style="font-size: 1.5rem;">📊 Daily revenue: ₱' + totalRevenue.toLocaleString() + '</div>';
+    }
+
+    // ==================== MODALS ====================
+    function openModal(modalId) {
+        document.getElementById(modalId).classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // ==================== SETTINGS ====================
+    function saveSettings() {
+        APP_STATE.settings.restaurantName = document.getElementById('restName').value;
+        APP_STATE.settings.taxRate = parseInt(document.getElementById('taxRate').value);
+        localStorage.setItem('ludoviceSettings', JSON.stringify(APP_STATE.settings));
+        alert('Settings saved!');
+    }
+
+    function exportData() {
+        const data = {
+            user: APP_STATE.currentUser,
+            transactions: APP_STATE.transactions,
+            orders: APP_STATE.orders,
+            inventory: APP_STATE.inventory,
+            staff: APP_STATE.staff,
+            exportDate: new Date().toISOString()
+        };
+        
+        const json = JSON.stringify(data, null, 2);
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ludovice-export-${Date.now()}.json`;
+        a.click();
+    }
+
+    function resetData() {
+        if (confirm('This will delete all data. Are you sure?')) {
+            APP_STATE.transactions = [];
+            APP_STATE.orders = [];
+            APP_STATE.currentOrder = [];
+            APP_STATE.inventory = [];
+            APP_STATE.staff = [];
+            localStorage.clear();
+            location.reload();
+        }
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.onload = () => {
+        const savedUser = localStorage.getItem('ludoviceUser');
+        if (savedUser) {
+            APP_STATE.currentUser = JSON.parse(savedUser);
+            showAppScreen();
+            initializeDashboard();
+        } else {
+            document.getElementById('authScreen').style.display = 'flex';
+            document.getElementById('appScreen').style.display = 'none';
+        }
+
+        const savedSettings = localStorage.getItem('ludoviceSettings');
+        if (savedSettings) {
+            APP_STATE.settings = JSON.parse(savedSettings);
+        }
+
+        document.getElementById('restName').value = APP_STATE.settings.restaurantName;
+        document.getElementById('taxRate').value = APP_STATE.settings.taxRate;
+    };
+</script>
+
+</body>
+</html>
